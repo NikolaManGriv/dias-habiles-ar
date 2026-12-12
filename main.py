@@ -6,7 +6,7 @@ import streamlit as st
 
 MAX_DAY: Final = 31
 MIN_DAY: Final = 0
-YEAR: Final = 2027
+YEAR: Final = 2026
 CACHE_TTL: Final = 60 * 60 * 24 * 7
 API_URL: Final = "https://calendariosnacionales.com/ar/v1/{year}/provincias/{province}.json"
 NATIONAL_URL: Final = "https://calendariosnacionales.com/ar/v1/{year}/nacionales.json"
