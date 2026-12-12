@@ -9,6 +9,7 @@ MIN_DAY: Final = 0
 YEAR: Final = 2027
 CACHE_TTL: Final = 60 * 60 * 24 * 7
 API_URL: Final = "https://calendariosnacionales.com/ar/v1/{year}/provincias/{province}.json"
+NATIONAL_URL: Final = "https://calendariosnacionales.com/ar/v1/{year}/nacionales.json"
 
 PROVINCES: Final = {
     "Buenos Aires": "buenos-aires",
@@ -39,7 +40,7 @@ PROVINCES: Final = {
 
 
 class StartDateIsHolidayError(Exception):
-    """Raised when the start date of a procedure is a holiday."""
+    """Raised when the start date of a procedure is a holiday or a non-working day."""
 
 
 class YearNotAvailableError(Exception):
@@ -82,10 +83,34 @@ def fetch_holidays(year, province_id):
     return response.json()["holidays"]["calendar"]
 
 
-def consider_holidays(start_date, end_date, province):
-    """Push the end date forward to account for holidays.
+@st.cache_data(ttl=CACHE_TTL, show_spinner=False)
+def fetch_non_working_days(year):
+    """Fetch the national non-working days of a year from the API.
 
-    Counts the weekday holidays between start_date (exclusive) and
+    The result is cached for CACHE_TTL seconds.
+
+    Args:
+        year: Year to query.
+
+    Returns:
+        List of non-working days as returned by the API.
+
+    Raises:
+        YearNotAvailableError: If the API has no data for that year.
+    """
+    url = NATIONAL_URL.format(year=year)
+    response = requests.get(url, timeout=10)
+    if response.status_code == 404:  # year not available in the API
+        raise YearNotAvailableError(year)
+    response.raise_for_status()
+    return response.json()["nonWorkingDays"]
+
+
+def consider_holidays(start_date, end_date, province):
+    """Push the end date forward to account for holidays and non-working days.
+
+    Non-working days are treated the same as holidays. Counts the weekday
+    holidays between start_date (exclusive) and
     end_date (inclusive), then moves end_date forward one business day
     per holiday, skipping weekends and holidays.
 
@@ -98,7 +123,8 @@ def consider_holidays(start_date, end_date, province):
         The end date taking holidays into account.
 
     Raises:
-        StartDateIsHolidayError: If start_date is a holiday.
+        StartDateIsHolidayError: If start_date is a holiday or a
+            non-working day.
         YearNotAvailableError: If the API has no data for the start year.
     """
     # Window: from the first day of the start month up to the end of the
@@ -111,7 +137,7 @@ def consider_holidays(start_date, end_date, province):
     holiday_dates = set()
     for year in range(window_start.year, last_day.year + 1):
         try:
-            holidays = fetch_holidays(year, PROVINCES[province])
+            holidays = fetch_holidays(year, PROVINCES[province]) + fetch_non_working_days(year)
         except YearNotAvailableError:
             if year == start_date.year:
                 raise
@@ -152,7 +178,8 @@ def calculate(start_date, business_days, province):
         The end date of the procedure.
 
     Raises:
-        StartDateIsHolidayError: If start_date is a holiday.
+        StartDateIsHolidayError: If start_date is a holiday or a
+            non-working day.
         YearNotAvailableError: If the API has no data for the start year.
     """
     quotient = business_days // 5
@@ -199,7 +226,7 @@ def main():
                 with st.spinner("Calculando..."):
                     end_date = calculate(start_date, business_days, province)
             except StartDateIsHolidayError:
-                st.error("el dia de inicio del trámite no puede ser feriado")
+                st.error("el dia de inicio del trámite no puede ser feriado ni día no laborable")
             except YearNotAvailableError as error:
                 st.error(f"no hay datos de feriados para el año {error.args[0]}")
             else:
