@@ -33,25 +33,19 @@ Para no complicarse contando a mano los días hábiles de un trámite. Está pen
    powershell -ExecutionPolicy ByPass -c "irm https://astral.sh/uv/install.ps1 | iex"
    ```
 
-2. Entra a la carpeta del proyecto (donde están `main.py` y `requirements.txt`):
+2. Entra a la carpeta del proyecto (donde están `main.py` y `pyproject.toml`):
 
    ```bash
    cd dias-habiles-ar
    ```
 
-3. Crea el entorno virtual:
+3. Crea el entorno virtual e instala las dependencias:
 
    ```bash
-   uv venv
+   uv sync
    ```
 
-4. Instala las dependencias:
-
-   ```bash
-   uv pip install -r requirements.txt
-   ```
-
-5. Corre la app:
+4. Corre la app:
 
    ```bash
    uv run streamlit run main.py
@@ -85,25 +79,19 @@ So you don't have to count the business days of a procedure by hand. It's meant 
    powershell -ExecutionPolicy ByPass -c "irm https://astral.sh/uv/install.ps1 | iex"
    ```
 
-2. Go to the project folder (where `main.py` and `requirements.txt` are):
+2. Go to the project folder (where `main.py` and `pyproject.toml` are):
 
    ```bash
    cd dias-habiles-ar
    ```
 
-3. Create the virtual environment:
+3. Create the virtual environment and install the dependencies:
 
    ```bash
-   uv venv
+   uv sync
    ```
 
-4. Install the dependencies:
-
-   ```bash
-   uv pip install -r requirements.txt
-   ```
-
-5. Run the app:
+4. Run the app:
 
    ```bash
    uv run streamlit run main.py
