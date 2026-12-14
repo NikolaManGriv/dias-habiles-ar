@@ -3,6 +3,7 @@ from typing import Final
 
 import requests
 import streamlit as st
+from holidays import country_holidays
 
 MAX_DAY: Final = 31
 MIN_DAY: Final = 0
@@ -38,6 +39,34 @@ PROVINCES: Final = {
     "Tucumán": "tucuman",
 }
 
+# ISO 3166-2 codes used by the holidays library for each province, keyed by API id.
+PROVINCE_CODES: Final = {
+    "buenos-aires": "B",
+    "caba": "C",
+    "catamarca": "K",
+    "chaco": "H",
+    "chubut": "U",
+    "cordoba": "X",
+    "corrientes": "W",
+    "entre-rios": "E",
+    "formosa": "P",
+    "jujuy": "Y",
+    "la-pampa": "L",
+    "la-rioja": "F",
+    "mendoza": "M",
+    "misiones": "N",
+    "neuquen": "Q",
+    "rio-negro": "R",
+    "salta": "A",
+    "san-juan": "J",
+    "san-luis": "D",
+    "santa-cruz": "Z",
+    "santa-fe": "S",
+    "santiago-del-estero": "G",
+    "tierra-del-fuego": "V",
+    "tucuman": "T",
+}
+
 
 class StartDateIsHolidayError(Exception):
     """Raised when the start date of a procedure is a holiday or a non-working day."""
@@ -61,8 +90,10 @@ def is_weekday(day):
 
 @st.cache_data(ttl=CACHE_TTL, show_spinner=False)
 def fetch_holidays(year, province_id):
-    """Fetch the national and provincial holidays of a year from the API.
+    """Fetch the national and provincial holidays of a year.
 
+    Combines the API with the holidays library, since the API does not list
+    every provincial holiday. A day listed by either one is returned.
     The result is cached for CACHE_TTL seconds.
 
     Args:
@@ -70,7 +101,8 @@ def fetch_holidays(year, province_id):
         province_id: Province identifier used by the API (e.g. "jujuy").
 
     Returns:
-        List of holidays (national and provincial) as returned by the API.
+        List of holidays (national and provincial) as returned by the API,
+        plus the library's holidays as {"date": "YYYY-MM-DD", "name": ...}.
 
     Raises:
         YearNotAvailableError: If the API has no data for that year.
@@ -80,7 +112,11 @@ def fetch_holidays(year, province_id):
     if response.status_code == 404:  # year not available in the API
         raise YearNotAvailableError(year)
     response.raise_for_status()
-    return response.json()["holidays"]["calendar"]
+    holidays = response.json()["holidays"]["calendar"]
+    library = country_holidays("AR", subdiv=PROVINCE_CODES[province_id], years=year)
+    for day, name in library.items():
+        holidays.append({"date": day.isoformat(), "name": name})
+    return holidays
 
 
 @st.cache_data(ttl=CACHE_TTL, show_spinner=False)
@@ -123,10 +159,13 @@ def consider_holidays(start_date, end_date, province):
         The end date taking holidays into account.
 
     Raises:
-        StartDateIsHolidayError: If start_date is a holiday or a
+        StartDateIsHolidayError: If start_date is a weekend, a holiday or a
             non-working day.
         YearNotAvailableError: If the API has no data for the start year.
     """
+    if not is_weekday(start_date):
+        raise StartDateIsHolidayError(start_date)
+
     # Window: from the first day of the start month up to the end of the
     # month after the end month, years included (e.g. Dec 2027 to Feb 2028).
     window_start = start_date.replace(day=1)
@@ -233,7 +272,15 @@ def main():
                 st.success(f"El trámite finaliza el {end_date:%d/%m/%Y}")
 
     st.divider()
-    st.caption("Datos de feriados: [calendariosnacionales.com](https://calendariosnacionales.com)")
+    st.caption(
+        "Datos de feriados: [calendariosnacionales.com](https://calendariosnacionales.com) "
+        "y la librería [holidays](https://pypi.org/project/holidays/)"
+    )
+    st.caption(
+        "Tomar esta fecha con cuidado: a priori es tentativa debido a que muchas fechas no son
+        accesibles automáticamente. "
+        "Verificá los feriados con la fuente oficial de tu provincia."
+    )
 
 
 if __name__ == "__main__":
