@@ -10,6 +10,14 @@ from style import STYLE
 
 def main():
     st.title("Cálculo de fecha de finalización trámite")
+    st.caption("Ingresa la fecha en la que iniciaste el trámite, "
+            "el plazo que te dieron hasta que se complete"
+            "la provincia en la que realizaste el trámite"
+            " y averigua cuándo se cumplen esos días hábiles.")
+
+    st.caption("Esta aplicacion no requiere ni tu DNI, ni tu ubicación exacta."
+            "Nada de la información provista se almacena o puede ser usada"
+            " para individualizar a un ciudadano.")
 
     start_date = st.date_input(
         "Día de inicio del trámite",
@@ -52,7 +60,8 @@ def main():
         "y la librería [holidays](https://pypi.org/project/holidays/)"
     )
     st.caption(
-        "Tomar esta fecha con cuidado: a priori es tentativa debido a que muchas fechas no son"
+        "Tomar esta fecha con cuidado: es tentativa debido a que algunas (pocas) fechas "
+        "de feriados locales no son"
         " accesibles automáticamente. "
         "Verificá los feriados con la fuente oficial de tu provincia."
     )
