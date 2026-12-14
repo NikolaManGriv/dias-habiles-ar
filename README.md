@@ -10,6 +10,7 @@
 - [English](#english)
 
 ---
+---
 
 <a id="espanol"></a>
 
@@ -53,8 +54,47 @@ Para no complicarse contando a mano los días hábiles de un trámite. Está pen
 
    La app se abre en http://localhost:8501. Necesita conexión a internet para consultar los feriados y días no laborables en [calendariosnacionales.com](https://calendariosnacionales.com).
 
+### Estructura del proyecto
+
+```text
+dias-habiles-ar/
+├── main.py              # interfaz de Streamlit (punto de entrada)
+├── constants/           # valores finales (URLs, provincias, límites, TTL de caché)
+├── exceptions/          # errores propios (StartDateIsHolidayError, YearNotAvailableError)
+├── functions/           # lógica: consulta de feriados y cálculo de la fecha de fin
+├── tests/               # tests con pytest
+├── check_api.py         # script para revisar la API de calendariosnacionales.com
+└── pyproject.toml
+```
+
+---
+
+### Aclaraciones
+
+**Fuentes consultadas**
+
+- [calendariosnacionales.com](https://calendariosnacionales.com): feriados nacionales y provinciales, y días no laborables nacionales.
+- La librería [holidays](https://pypi.org/project/holidays/) de Python: complementa los feriados provinciales que la API no incluye.
+
+Si una fecha figura en cualquiera de las dos fuentes, se toma como no hábil.
+
+Algunos feriados o asuetos locales, de nivel provincial o municipal, pueden no estar contemplados porque no hay una API oficial del gobierno de donde obtener esos datos. Aún así, sucede en la menor cantidad de casos.
+
+---
+
+### Cómo correr los tests
+
+Desde la carpeta del proyecto (necesita conexión a internet):
+
+```bash
+uv run pytest -v
+```
+
+`pyproject.toml` ya indica que los tests están en `tests/` y que la raíz del proyecto va en el `PYTHONPATH`, así que no hace falta pasar rutas.
+
 [↑ Volver al índice](#indice)
 
+---
 ---
 
 <a id="english"></a>
@@ -98,5 +138,44 @@ So you don't have to count the business days of a procedure by hand. It's meant 
    ```
 
    The app opens at http://localhost:8501. It needs an internet connection to fetch the holidays and non-working days from [calendariosnacionales.com](https://calendariosnacionales.com).
+
+---
+
+### Project structure
+
+```text
+dias-habiles-ar/
+├── main.py              # Streamlit interface (entry point)
+├── constants/           # final values (URLs, provinces, limits, cache TTL)
+├── exceptions/          # custom errors (StartDateIsHolidayError, YearNotAvailableError)
+├── functions/           # logic: holiday fetching and end date calculation
+├── tests/               # pytest tests
+├── check_api.py         # script to check the calendariosnacionales.com API
+└── pyproject.toml
+```
+---
+
+### Notes
+
+**Sources**
+
+- [calendariosnacionales.com](https://calendariosnacionales.com): national and provincial holidays, and national non-working days.
+- The Python [holidays](https://pypi.org/project/holidays/) library: fills in provincial holidays the API does not list.
+
+A date listed by either source is treated as a non-business day.
+
+Some local holidays or days off, at provincial or municipal level, may not be included because there is no official government API to get that data from. However, this only happens very few cases.
+
+---
+
+### How to run the tests
+
+From the project folder (needs an internet connection):
+
+```bash
+uv run pytest -v
+```
+
+`pyproject.toml` already sets `tests/` as the test folder and puts the project root on the `PYTHONPATH`, so no paths are needed.
 
 [↑ Back to index](#indice)
