@@ -5,11 +5,11 @@ import streamlit as st
 from constants import MAX_DAY, MIN_DAY, PROVINCES, YEAR
 from exceptions import StartDateIsHolidayError, YearNotAvailableError
 from functions import calculate, is_weekday
-
+from style import STYLE
 
 
 def main():
-    st.title("Calculo de fecha de finalización trámite")
+    st.title("Cálculo de fecha de finalización trámite")
 
     start_date = st.date_input(
         "Día de inicio del trámite",
@@ -56,6 +56,11 @@ def main():
         " accesibles automáticamente. "
         "Verificá los feriados con la fuente oficial de tu provincia."
     )
+
+
+    css = STYLE 
+    TAG = "style"
+    st.markdown(f"<{TAG}>{css}</{TAG}>", unsafe_allow_html=True)
 
 
 if __name__ == "__main__":
