@@ -1,13 +1,14 @@
 """Tests for calculate() against known (start date, business days, end date) cases.
 
-Run with: uv run pytest test.py -v
+Run with: uv run pytest -v
 Needs internet access, since calculate() queries the holidays API.
 """
 from datetime import date
 
 import pytest
 
-from main import  StartDateIsHolidayError, calculate
+from exceptions import  StartDateIsHolidayError
+from functions import  calculate
 
 PROVINCE = "Córdoba"
 
